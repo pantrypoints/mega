@@ -15,32 +15,45 @@
   // IMPLEMENT 10-SECOND POLLING
   let interval: ReturnType<typeof setInterval>;
 
+
+
   onMount(() => {
-    const syncTheme = () => {
-      const saved = localStorage.getItem('theme');
-      const system = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = saved === 'dark' || (!saved && system);
-      document.documentElement.classList.toggle('dark', isDark);
-    };
-
-    syncTheme();
-
+    // Ensure the class matches what app.html set (in case of HMR etc.)
     const saved = localStorage.getItem('theme');
-    const system = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = saved === 'dark' || (!saved && system);
-
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    document.documentElement.classList.toggle('dark', saved === 'dark');
 
     interval = setInterval(() => {
-      // Invalidate all load functions to re-fetch unreadMessageCount from the server
-      // invalidateAll();
-      invalidate(() => true);      // <--- CRITICAL FIX
-    }, 8000); // 8 seconds
+      invalidate(() => true);
+    }, 8000);
   });
+
+
+  // onMount(() => {
+  //   const syncTheme = () => {
+  //     const saved = localStorage.getItem('theme');
+  //     const system = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  //     const isDark = saved === 'dark' || (!saved && system);
+  //     document.documentElement.classList.toggle('dark', isDark);
+  //   };
+
+  //   syncTheme();
+
+  //   const saved = localStorage.getItem('theme');
+  //   const system = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  //   const isDark = saved === 'dark' || (!saved && system);
+
+  //   if (isDark) {
+  //     document.documentElement.classList.add('dark');
+  //   } else {
+  //     document.documentElement.classList.remove('dark');
+  //   }
+
+  //   interval = setInterval(() => {
+  //     // Invalidate all load functions to re-fetch unreadMessageCount from the server
+  //     // invalidateAll();
+  //     invalidate(() => true);      // <--- CRITICAL FIX
+  //   }, 8000); // 8 seconds
+  // });
 
   onDestroy(() => {
     if (interval) clearInterval(interval);

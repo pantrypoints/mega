@@ -36,6 +36,8 @@
     };
 </script>
 
+
+
 <div class="min-h-screen bg-gray-50 dark:bg-slate-950 p-4 sm:p-8 transition-colors">
     <div class="w-full max-w-6xl mx-auto space-y-8">
         <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-xl border-t-4 border-sky-500">
@@ -57,7 +59,7 @@
                         type="search" 
                         bind:value={currentSearch} 
                         placeholder={m.search_by()} 
-                        class="w-full p-3 pl-10 border dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-sky-500" 
+                        class="w-full p-3 pl-10 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 outline-none focus:ring-2 focus:ring-sky-500" 
                     />
                     <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 </div>
@@ -80,7 +82,7 @@
 
         {#if error}<div class="p-4 bg-red-100 text-red-700 rounded-xl">{error}</div>{/if}
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {#each items as item (item.id)}
                 <a href="{basePath}/{item.id}">
                     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-lg overflow-hidden transition transform hover:-translate-y-1 hover:shadow-2xl">
@@ -90,18 +92,27 @@
                               alt={item.name} 
                               class="w-full h-full object-cover" />
                         </div>
-                        <div class="p-6 space-y-3">
+
+                        <div class="p-3 sm:p-6 space-y-2 sm:space-y-3">
+                            <h3 class="text-base sm:text-xl font-bold text-black dark:text-white truncate">{item.name}</h3>
+                            <p class="text-xs sm:text-sm text-gray-500 line-clamp-2">{item.headline}</p>
+                            <div class="flex justify-between items-center pt-2 sm:pt-3 border-t dark:border-slate-800">
+                                <div class="flex items-center text-sm sm:text-lg font-black text-orange-600">
+                                    <Star size={14} class="mr-1 fill-orange-500" /> {item.points} Points
+                                </div>
+                            </div>
+                        </div>
+
+
+<!--                         <div class="p-6 space-y-3">
                             <h3 class="text-xl font-bold text-black dark:text-white truncate">{item.name}</h3>
                             <p class="text-sm text-gray-500 line-clamp-2">{item.headline}</p>
-                            <!-- <span class="inline-flex items-center text-xs px-3 py-1 bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 rounded-full font-bold">
-                                <Tag size={12} class="mr-1" /> {getDesc(item.category)}
-                            </span> -->
                             <div class="flex justify-between items-center pt-3 border-t dark:border-slate-800">
                                 <div class="flex items-center text-lg font-black text-orange-600">
                                     <Star size={16} class="mr-1 fill-orange-500" /> {item.points} Points
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </a>
             {:else}

@@ -16,7 +16,7 @@
 		<div style="display: contents">%sveltekit.body%</div>
 
 
-<script>
+<!-- <script>
   // This script prevents the "flash of white" on refresh
   (function() {
     try {
@@ -29,6 +29,22 @@
       }
     } catch (e) {}
   })();
+</script> -->
+
+
+<script>
+  (function() {
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) {}
+  })();
 </script>
+
+
 	</body>
 </html>

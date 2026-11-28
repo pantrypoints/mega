@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'; // <-- ADD THIS LINE
 import { error } from '@sveltejs/kit';
 import { requests, services, wishes, products, user } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
@@ -57,6 +58,8 @@ export function createItemDetailLoader(type: ItemType) {
 //     if (!itemId) {
 //       throw error(404, `Invalid ${itemName} ID.`);
 //     }
+
+
     
     try {
       // Define which fields to select based on item type
@@ -71,7 +74,8 @@ export function createItemDetailLoader(type: ItemType) {
             measure: table.measure,
             points: table.points,
             amount: (table as any).amount,
-            dateAmountChange: (table as any).dateAmountChange,
+            dateAmountChange: type === 'product' ? (table as any).dateAmountChange : sql`NULL`,
+            // dateAmountChange: (table as any).dateAmountChange,
             category: table.category,
             photo1: table.photo1,
             photo2: table.photo2,
