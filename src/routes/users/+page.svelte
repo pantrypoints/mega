@@ -113,25 +113,26 @@
       </div>
       
       <!-- Search and Filter Bar -->
-      <form on:submit|preventDefault={handleSearch} class="flex flex-col sm:flex-row gap-4">
-        <!-- Search Input -->
-        <div class="relative flex-grow">
-          <input 
-            type="search" 
-            bind:value={currentSearch} 
-            placeholder={m.search_username()} 
-            class="w-full p-3 pl-10 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
-          />
-          <Search class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
-        </div>
+<form on:submit|preventDefault={handleSearch} class="flex flex-col sm:flex-row gap-4">
+  <!-- Search Input -->
+  <div class="relative flex-grow">
+    <input 
+      type="search" 
+      bind:value={currentSearch} 
+      placeholder={m.search_username()} 
+      class="w-full p-3 pl-10 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white text-gray-900 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
+    />
+    <Search class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+  </div>
 
-        <!-- Search Button -->
-        <button 
-          type="submit" 
-          class="sm:w-auto px-6 py-3 bg-sky-600 dark:bg-sky-700 text-white rounded-xl font-semibold shadow-md hover:bg-sky-700 dark:hover:bg-sky-600 transition">
-          {m.search()}
-        </button>
-      </form>
+  <!-- Search Button -->
+  <button 
+    type="submit" 
+    class="sm:w-auto px-6 py-3 bg-sky-600 dark:bg-sky-700 text-white rounded-xl font-semibold shadow-md hover:bg-sky-700 dark:hover:bg-sky-600 transition">
+    {m.search()}
+  </button>
+</form>
+
       
 
       <!-- Sort Controls -->

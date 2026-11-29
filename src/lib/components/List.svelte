@@ -37,7 +37,6 @@
 </script>
 
 
-
 <div class="min-h-screen bg-gray-50 dark:bg-slate-950 p-4 sm:p-8 transition-colors">
     <div class="w-full max-w-6xl mx-auto space-y-8">
         <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-xl border-t-4 border-sky-500">

@@ -31,7 +31,6 @@
             role="button"
             tabindex="0">
       <Sparkles class="h-5 w-5 text-amber-400 shrink-0" />
-      asd
       <p class="text-[11px] font-black uppercase tracking-widest text-white">
         {m.fab()}
       </p>
