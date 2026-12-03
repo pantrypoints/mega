@@ -1,4 +1,4 @@
-<script lang="ts">
+I'm<script lang="ts">
   import { enhance } from '$app/forms';
   import { Save, Pencil, Megaphone, Sigma, ArrowLeft, Pen, Image, Tag, ChevronDown, Ruler } from 'lucide-svelte';
   import type { ActionData } from './$types';
@@ -39,7 +39,7 @@
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
     
-    if (file.size > 500 * 1024) {
+    if (file.size > 2000 * 1024) {
       alert("File too large (>500KB)");
       return;
     }
