@@ -1,4 +1,4 @@
-<script lang="ts">
+hi<script lang="ts">
   import { enhance } from '$app/forms';
   import { Save, Pencil, Megaphone, Sigma, ArrowLeft, Pen, Image, Tag, ChevronDown, Ruler } from 'lucide-svelte';
   import type { ActionData } from './$types';
@@ -425,7 +425,7 @@
         </p>
       </div>
 
-      <!-- Action Buttons -->
+      <!-- Action Buttons
       <div class="flex gap-4 pt-4">
         <button type="submit" class="flex-1 bg-teal-500 hover:bg-teal-600 dark:bg-teal-600 dark:hover:bg-teal-700 text-white font-bold py-4 rounded-2xl shadow-lg transition duration-300 transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2">
           <Save class="w-5 h-5" />
@@ -434,7 +434,20 @@
         <a href={backLink} class="flex-1 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300 font-bold py-4 rounded-2xl transition text-center flex items-center justify-center">
           {m.cancel()}
         </a>
-      </div>
+      -->
+
+
+
+<!-- Action Buttons -->
+<div class="flex flex-col-reverse sm:flex-row gap-4 pt-4">
+  <button type="submit" class="flex-1 bg-teal-500 hover:bg-teal-600 dark:bg-teal-600 dark:hover:bg-teal-700 text-white font-bold py-4 rounded-2xl shadow-lg transition duration-300 transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2">
+    <Save class="w-5 h-5" />
+    {title}
+  </button>
+  <a href={backLink} class="flex-1 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300 font-bold py-4 rounded-2xl transition text-center flex items-center justify-center">
+    {m.cancel()}
+  </a>
+</div>
     </form>
   </div>
 </div>
