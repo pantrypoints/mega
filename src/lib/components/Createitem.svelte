@@ -1,4 +1,4 @@
-I'm<script lang="ts">
+<script lang="ts">
   import { enhance } from '$app/forms';
   import { Save, Pencil, Megaphone, Sigma, ArrowLeft, Pen, Image, Tag, ChevronDown, Ruler } from 'lucide-svelte';
   import type { ActionData } from './$types';
@@ -29,18 +29,21 @@ I'm<script lang="ts">
   // Image States
   let photoUrls = $state(['', '', '']);
   let uploadingIndices = $state(new Set<number>());
+  let dragOverIndices = $state(new Set<number>());
   
   const ik = new ImageKit({
     urlEndpoint: PUBLIC_IMAGEKIT_URL_ENDPOINT,
     publicKey: PUBLIC_IMAGEKIT_PUBLIC_KEY,
   });
 
-  async function uploadPhoto(e: Event, index: number) {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+  async function processFile(file: File, index: number) {
+    if (!file.type.startsWith('image/')) {
+      alert("Please upload an image file");
+      return;
+    }
     
     if (file.size > 2000 * 1024) {
-      alert("File too large (>500KB)");
+      alert("File too large (>2MB)");
       return;
     }
     
@@ -59,8 +62,57 @@ I'm<script lang="ts">
       photoUrls[index] = result.url;
     } catch (err) {
       console.error(err);
+      alert("Upload failed. Please try again.");
     } finally {
       uploadingIndices.delete(index);
+    }
+  }
+
+  async function uploadPhoto(e: Event, index: number) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    await processFile(file, index);
+  }
+
+  // Drag and drop handlers
+  function handleDragOver(e: DragEvent, index: number) {
+    e.preventDefault();
+    e.stopPropagation();
+    dragOverIndices.add(index);
+  }
+
+  function handleDragLeave(e: DragEvent, index: number) {
+    e.preventDefault();
+    e.stopPropagation();
+    dragOverIndices.delete(index);
+  }
+
+  async function handleDrop(e: DragEvent, index: number) {
+    e.preventDefault();
+    e.stopPropagation();
+    dragOverIndices.delete(index);
+    
+    const files = e.dataTransfer?.files;
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    await processFile(file, index);
+  }
+
+  // Paste handler for primary slot (optional: paste image from clipboard)
+  async function handlePaste(e: ClipboardEvent, index: number) {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          await processFile(file, index);
+          break;
+        }
+      }
     }
   }
 
@@ -79,7 +131,7 @@ I'm<script lang="ts">
   // Generate the sorted list once
   const sortedChapters = getSortedChaptersList();
 
-  // Derived Logic - CRITICAL: Use $derived directly, not $derived.by()
+  // Derived Logic
   const availableSubcategories = $derived(
     selectedChapter ? getSubcategoriesForChapter(selectedChapter) : []
   );
@@ -88,7 +140,6 @@ I'm<script lang="ts">
     selectedSubcategory ? getDetailsForSubcategory(selectedSubcategory) : []
   );
 
-  // The final category value submitted to the database - Use $derived.by() for conditional logic
   const category = $derived.by(() => {
     if (selectedDetail) return selectedDetail;
     if (selectedSubcategory) return selectedSubcategory;
@@ -199,7 +250,6 @@ I'm<script lang="ts">
           {m.category()} -- {m.justselect()} 
         </label>
 
-        <!-- Chapter/Category Selection -->
         <div class="mb-6">
           <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase mb-1">
             {m.category()}
@@ -219,7 +269,6 @@ I'm<script lang="ts">
           </div>
         </div>
 
-        <!-- Subcategory Selection - CRITICAL: Only show when chapter is selected -->
         {#if selectedChapter}
           <div class="mb-6">
             <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase mb-1">
@@ -241,7 +290,6 @@ I'm<script lang="ts">
           </div>
         {/if}
 
-        <!-- Specific Item Selection - CRITICAL: Only show when subcategory is selected AND details exist -->
         {#if selectedSubcategory && availableDetails.length > 0}
           <div class="mb-6">
             <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase mb-1">
@@ -262,7 +310,6 @@ I'm<script lang="ts">
           </div>
         {/if}
 
-        <!-- Selected Code Display -->
         <div class="mb-6 p-4 bg-white dark:bg-slate-900 rounded-xl border border-sky-200 dark:border-sky-800 shadow-sm transition-colors">
           <div class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-1">
             {m.selected_code()}
@@ -324,17 +371,48 @@ I'm<script lang="ts">
               <label class="block text-sm font-semibold text-gray-700 dark:text-slate-300">
                 {i === 0 ? 'Primary Photo' : `Photo ${i + 1}`}
               </label>
-              <div class="relative h-40 w-full bg-gray-100 dark:bg-slate-800 rounded-xl border-2 border-dashed border-gray-300 dark:border-slate-700 flex flex-col items-center justify-center overflow-hidden transition-colors">
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <div
+                class="relative h-40 w-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center overflow-hidden transition-all duration-200
+                  {dragOverIndices.has(i)
+                    ? 'bg-teal-50 dark:bg-teal-950/30 border-teal-500 dark:border-teal-400 scale-[1.02] shadow-lg'
+                    : 'bg-gray-100 dark:bg-slate-800 border-gray-300 dark:border-slate-700'}"
+                ondragover={(e) => handleDragOver(e, i)}
+                ondragleave={(e) => handleDragLeave(e, i)}
+                ondrop={(e) => handleDrop(e, i)}
+                onpaste={(e) => handlePaste(e, i)}
+                role="button"
+                tabindex="0"
+              >
                 {#if photoUrls[i]}
                   <img src={photoUrls[i]} alt="Preview" class="w-full h-full object-cover" />
-                  <button type="button" onclick={() => photoUrls[i] = ''} class="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs hover:bg-red-600 transition">✕</button>
+                  <button
+                    type="button"
+                    onclick={() => photoUrls[i] = ''}
+                    class="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs hover:bg-red-600 transition z-10"
+                    aria-label="Remove photo"
+                  >
+                    ✕
+                  </button>
                 {:else}
-                  <Image class="w-8 h-8 text-gray-400 dark:text-slate-500" />
-                  <input type="file" accept="image/*" onchange={(e) => uploadPhoto(e, i)} class="absolute inset-0 opacity-0 cursor-pointer" />
+                  <div class="flex flex-col items-center gap-1 text-center px-2 pointer-events-none">
+                    <Image class="w-8 h-8 text-gray-400 dark:text-slate-500" />
+                    <p class="text-xs text-gray-500 dark:text-slate-400 font-medium">
+                      {dragOverIndices.has(i) ? 'Drop here!' : 'Drag & drop, or click'}
+                    </p>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onchange={(e) => uploadPhoto(e, i)}
+                    class="absolute inset-0 opacity-0 cursor-pointer"
+                    aria-label={`Upload ${i === 0 ? 'primary' : `photo ${i + 1}`}`}
+                  />
                 {/if}
                 {#if uploadingIndices.has(i)}
-                  <div class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 flex items-center justify-center">
+                  <div class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 flex flex-col items-center justify-center gap-2">
                     <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-500"></div>
+                    <p class="text-xs text-teal-700 dark:text-teal-400 font-medium">Uploading...</p>
                   </div>
                 {/if}
               </div>
@@ -342,6 +420,9 @@ I'm<script lang="ts">
             </div>
           {/each}
         </div>
+        <p class="text-xs text-gray-500 dark:text-slate-400 mt-3 italic">
+          Tip: You can also paste an image from your clipboard (Ctrl/Cmd+V) while hovering over a slot.
+        </p>
       </div>
 
       <!-- Action Buttons -->
