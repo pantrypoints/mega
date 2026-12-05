@@ -68,6 +68,7 @@ export function createEditAction(type: ItemType) {
     const points = parseFloat(form.get('points')?.toString() ?? '0');
     const measure = form.get('measure')?.toString() ?? '';
     const category = form.get('category')?.toString() ?? '';
+    const amount = form.get('amount')?.toString() ?? '';
     
     // Get photos (max 3 for both products and wishes)
     const photo1 = form.get('photo1')?.toString() || null;
@@ -87,6 +88,7 @@ export function createEditAction(type: ItemType) {
         headline,
         description,
         points,
+        amount,
         measure,
         category,
         photo1,

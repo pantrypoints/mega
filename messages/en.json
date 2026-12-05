@@ -259,6 +259,7 @@
     "total_points": "TOTAL POINTS",
     "total_users": "Total Users",
     "total_volume": "Total Volume",
+    "transaction_inv": "Please manually update the stock remaining!",
     "transaction_created": "The barter transaction has been created",
     "transaction_history": "Transaction History",
     "transaction_id": "Transaction ID",

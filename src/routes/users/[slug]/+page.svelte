@@ -3,29 +3,37 @@
   import { LockKeyholeOpen, Info, Pen, HandPlatter, HandHelping, HandHeart, HandCoins, ArrowRightLeft, Heart, Brain, BicepsFlexed, Moon, FlaskConical, Orbit, Sun, HandFist, Flower, Sword, Sparkles, MessageCircle, Users, ArrowLeft, User, Star, Tag, MapPin, Calendar, Mail, Phone } from 'lucide-svelte';
   import { page } from '$app/stores';
   import { m } from '$lib/paraglide/messages.js';
-  
+
+  import ItemCard from '$lib/components/GenericCard.svelte';
+
   export let data: PageData;
-  const { user, products, services, stats } = data;
+  const { user, products, services, stats, wishes, requests } = data;
   const currentUserId = data.currentUser?.id;
   
-  // Tab state - check URL hash or default to 'products'
-  let activeTab: 'products' | 'services' | 'transactions' = 'products';
+  // Tab state
+  let activeTab: 'products' | 'services' | 'wishes' | 'requests' | 'transactions' = 'products';
   
-  $: {
-    const hash = $page.url.hash.slice(1);
-    // FIXED: Added 'transactions' to the condition
-    if (hash === 'products' || hash === 'services' || hash === 'transactions') {
-      activeTab = hash as 'products' | 'services' | 'transactions';
-    }
-  }
-
-
-  // FIXED: Added 'transactions' type to parameter
-  function setTab(tab: 'products' | 'services' | 'transactions') {
+  // Set active tab
+  function setTab(tab: 'products' | 'services' | 'wishes' | 'requests' | 'transactions') {
     activeTab = tab;
-    window.location.hash = tab;
   }
-  
+
+  const tabs = [
+    { id: 'products',     label: () => `${m.products()} (${products.length})` },
+    { id: 'services',     label: () => `${m.services()} (${services.length})` },
+    { id: 'wishes',       label: () => `${m.wishes()} (${wishes.length})` },
+    { id: 'requests',     label: () => `${m.requests()} (${requests.length})` },
+    { id: 'transactions', label: () => m.tx() }
+  ] as const;
+
+  // Tab content configuration for DRY rendering
+  const tabConfig = {
+    products: { items: products, base: '/products', badge: 'bg-teal-50 text-teal-600' },
+    services: { items: services, base: '/services', badge: 'bg-purple-50 text-purple-600' },
+    wishes:   { items: wishes,   base: '/wishes',   badge: 'bg-pink-50 text-pink-600' },
+    requests: { items: requests, base: '/requests', badge: 'bg-blue-50 text-blue-600' }
+  };
+
   import { Circle, TrendingUp } from 'lucide-svelte';
   import { onMount } from 'svelte';
   
@@ -129,10 +137,7 @@
   const rings = 4; // Represents scores 1, 2, 3, 4
   const angleStep = (2 * Math.PI) / spokes;
 
-
-
-
-// Function to calculate coordinates (Max value is now 4 instead of 100)
+  // Function to calculate coordinates (Max value is now 4 instead of 100)
   function getCoordinate(index: number, value: number, max: number = 4) {
     const angle = angleStep * index - (Math.PI / 2);
     const currentRadius = (value / max) * radius;
@@ -148,11 +153,6 @@
       return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
     })
     .join(' ') + ' Z';
-
-
-
-
-
 
   // --- NEW: LOGIC FOR CURRENT USER OVERLAY ---
   let currentUserAttributes: {label: string, value: number}[] = [];
@@ -191,7 +191,6 @@
       .join(' ') + ' Z';
   }
 
-
   let ringPaths: string[] = [];
   for (let r = 1; r <= rings; r++) {
     const ringPath = personalityAttributes
@@ -208,99 +207,94 @@
     animated = true;
   });
 
+  // Helper to get status label from code
+  function getStatusLabel(code: string): string {
+    const statusMap: Record<string, string> = {
+      's': m.status_single(),
+      'sp': m.status_single_parent(),
+      'rnc': m.status_relationship_no_children(),
+      'rwc': m.status_relationship_with_children(),
+      'enc': m.status_engaged_no_children(),
+      'ewc': m.status_engaged_with_children(),
+      'mnc': m.status_married_no_children(),
+      'mwc': m.status_married_with_children(),
+      'dnc': m.status_divorced_no_children(),
+      'dwc': m.status_divorced_with_children(),
+      'wnc': m.status_widowed_no_children(),
+      'wwc': m.status_widowed_with_children(),
+      'sepnc': m.status_separated_no_children(),
+      'sepwc': m.status_separated_with_children()
+    };
+    return statusMap[code] || code || m.not_specified();
+  }
 
-    
-    // Helper to get status label from code
-    function getStatusLabel(code: string): string {
-        const statusMap: Record<string, string> = {
-            's': m.status_single(),
-            'sp': m.status_single_parent(),
-            'rnc': m.status_relationship_no_children(),
-            'rwc': m.status_relationship_with_children(),
-            'enc': m.status_engaged_no_children(),
-            'ewc': m.status_engaged_with_children(),
-            'mnc': m.status_married_no_children(),
-            'mwc': m.status_married_with_children(),
-            'dnc': m.status_divorced_no_children(),
-            'dwc': m.status_divorced_with_children(),
-            'wnc': m.status_widowed_no_children(),
-            'wwc': m.status_widowed_with_children(),
-            'sepnc': m.status_separated_no_children(),
-            'sepwc': m.status_separated_with_children()
-        };
-        return statusMap[code] || code || m.not_specified();
-    }
+  // Helper to get seeking labels from comma-separated codes
+  function getSeekingLabels(codes: string): string[] {
+    if (!codes) return [];
+    const codeArray = codes.split(',');
+    const seekingMap: Record<string, string> = {
+      'pc': m.seeking_professional_connections(),
+      'bc': m.seeking_business_connections(),
+      'ap': m.seeking_activity_partner(),
+      'f': m.seeking_friendship(),
+      'cf': m.seeking_close_friendship(),
+      'rr': m.seeking_romantic_relationship(),
+      'm': m.seeking_marriage()
+    };
+    return codeArray.map(code => seekingMap[code] || code);
+  }
 
-    // Helper to get seeking labels from comma-separated codes
-    function getSeekingLabels(codes: string): string[] {
-        if (!codes) return [];
-        const codeArray = codes.split(',');
-        const seekingMap: Record<string, string> = {
-            'pc': m.seeking_professional_connections(),
-            'bc': m.seeking_business_connections(),
-            'ap': m.seeking_activity_partner(),
-            'f': m.seeking_friendship(),
-            'cf': m.seeking_close_friendship(),
-            'rr': m.seeking_romantic_relationship(),
-            'm': m.seeking_marriage()
-        };
-        return codeArray.map(code => seekingMap[code] || code);
-    }
+  // Helper to get ethnicity label
+  function getEthnicityLabel(code: string): string {
+    const ethnicityMap: Record<string, string> = {
+      'east_asian': m.ethnicity_east_asian(),
+      'south_asian': m.ethnicity_south_asian(),
+      'southeast_asian': m.ethnicity_southeast_asian(),
+      'middle_eastern': m.ethnicity_middle_eastern(),
+      'white': m.ethnicity_white(),
+      'latino': m.ethnicity_latino(),
+      'native_american': m.ethnicity_native_american(),
+      'african': m.ethnicity_african(),
+      'pacific_islander': m.ethnicity_pacific_islander(),
+      'arctic': m.ethnicity_arctic(),
+      'other': m.ethnicity_other()
+    };
+    return ethnicityMap[code] || code || m.not_specified();
+  }
 
-    // Helper to get ethnicity label
-    function getEthnicityLabel(code: string): string {
-        const ethnicityMap: Record<string, string> = {
-            'east_asian': m.ethnicity_east_asian(),
-            'south_asian': m.ethnicity_south_asian(),
-            'southeast_asian': m.ethnicity_southeast_asian(),
-            'middle_eastern': m.ethnicity_middle_eastern(),
-            'white': m.ethnicity_white(),
-            'latino': m.ethnicity_latino(),
-            'native_american': m.ethnicity_native_american(),
-            'african': m.ethnicity_african(),
-            'pacific_islander': m.ethnicity_pacific_islander(),
-            'arctic': m.ethnicity_arctic(),
-            'other': m.ethnicity_other()
-        };
-        return ethnicityMap[code] || code || m.not_specified();
-    }
-
-    // Helper to get nationality label
-    function getNationalityLabel(code: string): string {
-        const nationalityMap: Record<string, string> = {
-            'us': 'United States',
-            'uk': 'United Kingdom',
-            'ca': 'Canada',
-            'au': 'Australia',
-            'de': 'Germany',
-            'fr': 'France',
-            'jp': 'Japan',
-            'cn': 'China',
-            'in': 'India',
-            'ph': 'Philippines',
-            'vn': 'Vietnam',
-            'th': 'Thailand',
-            'id': 'Indonesia',
-            'my': 'Malaysia',
-            'sg': 'Singapore',
-            'other': m.other()
-        };
-        return nationalityMap[code] || code || m.not_specified();
-    }
+  // Helper to get nationality label
+  function getNationalityLabel(code: string): string {
+    const nationalityMap: Record<string, string> = {
+      'us': 'United States',
+      'uk': 'United Kingdom',
+      'ca': 'Canada',
+      'au': 'Australia',
+      'de': 'Germany',
+      'fr': 'France',
+      'jp': 'Japan',
+      'cn': 'China',
+      'in': 'India',
+      'ph': 'Philippines',
+      'vn': 'Vietnam',
+      'th': 'Thailand',
+      'id': 'Indonesia',
+      'my': 'Malaysia',
+      'sg': 'Singapore',
+      'other': m.other()
+    };
+    return nationalityMap[code] || code || m.not_specified();
+  }
 </script>
 
 <svelte:head>
   <title>{user.username} - Circle App</title>
 </svelte:head>
 
-
-
-
-<div class="min-h-screen bg-sky-50 dark:bg-black flex flex-col items-center p-4 sm:p-8">
-  <div class="w-full max-w-4xl bg-white dark:bg-gray-900 p-6 sm:p-10 rounded-3xl shadow-2xl border-t-4 border-sky-500 dark:border-sky-600 transform transition duration-500 hover:shadow-3xl">
+<div class="min-h-screen bg-sky-50 flex flex-col items-center p-4 sm:p-8">
+  <div class="w-full max-w-4xl bg-white p-6 sm:p-10 rounded-3xl shadow-2xl border-t-4 border-sky-500 transform transition duration-500 hover:shadow-3xl">
     
     <!-- Back Button -->
-    <a href="/users" class="inline-flex items-center text-sky-600 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300 transition mb-6 font-medium">
+    <a href="/users" class="inline-flex items-center text-sky-600 hover:text-sky-800 transition mb-6 font-medium">
       <ArrowLeft class="w-4 h-4 mr-1" />
       {m.back_to_users()}
     </a>
@@ -308,173 +302,167 @@
     <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
       <div class="flex-shrink-0">
         {#if user.avatar}
-          <img src={user.avatar} alt={user.username} class="w-32 h-32 rounded-full object-cover border-4 border-teal-100 dark:border-teal-900 shadow-xl" />
+          <img src={user.avatar} alt={user.username} class="w-32 h-32 rounded-full object-cover border-4 border-teal-100 shadow-xl" />
         {:else}
-          <div class="w-32 h-32 rounded-full bg-teal-500 dark:bg-teal-600 flex items-center justify-center border-4 border-teal-100 dark:border-teal-900 shadow-xl">
+          <div class="w-32 h-32 rounded-full bg-teal-500 flex items-center justify-center border-4 border-teal-100 shadow-xl">
             <User class="w-16 h-16 text-white" />
           </div>
         {/if}
         {#if currentUserId !== user.id}
-          <a href="/chat?with={user.id}" class="my-6 flex items-center justify-center gap-2 bg-teal-600 dark:bg-teal-700 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-teal-700 dark:hover:bg-teal-600 transition transform hover:scale-105 text-center">
+          <a href="/chat?with={user.id}" class="my-6 flex items-center justify-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-teal-700 transition transform hover:scale-105 text-center">
             <MessageCircle class="w-4 h-4" />
             {m.chat()}
           </a>
         {:else}
-          <a href="/users/{user.slug}/edit" class="my-6 flex items-center justify-center gap-2 bg-teal-600 dark:bg-teal-700 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-teal-700 dark:hover:bg-teal-600 transition transform hover:scale-105 text-center">
+          <a href="/users/{user.slug}/edit" class="my-6 flex items-center justify-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-teal-700 transition transform hover:scale-105 text-center">
             <Pen class="w-4 h-4" />
             {m.edit()}
           </a>  
-          <a href="/security" class="my-6 flex items-center justify-center gap-2 bg-teal-600 dark:bg-teal-700 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-teal-700 dark:hover:bg-teal-600 transition transform hover:scale-105 text-center">
+          <a href="/security" class="my-6 flex items-center justify-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-teal-700 transition transform hover:scale-105 text-center">
             <LockKeyholeOpen class="w-4 h-4" />
             {m.reset_password()}
           </a>
-
         {/if}
       </div>
       
       <div class="flex-grow text-center sm:text-left">
-          <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-2">{user.username}</h1>
-          
-          <!-- Basic Info - Always visible -->
-          <div class="flex flex-wrap gap-3 justify-center sm:justify-start text-sm text-gray-600 dark:text-gray-400 mb-3">
-              {#if user.city}
-                  <div class="flex items-center gap-1">
-                      <MapPin class="w-4 h-4" />
-                      <span>{user.city}</span>
-                  </div>
-              {/if}
-              {#if user.email}
-                  <div class="flex items-center gap-1">
-                      <Mail class="w-4 h-4" />
-                      <span>{user.email}</span>
-                  </div>
-              {/if}
-          </div>
-
-
-          <!-- Relationship Bar - Conditional Display -->
-          {#if currentUserId === user.id}
-              <!-- Current User - Always see their own details -->
-              <div class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gradient-to-r from-pink-50 to-rose-50 dark:from-pink-950/30 dark:to-rose-950/30 rounded-xl border border-pink-200 dark:border-pink-800">
-                  <!-- Relationship Mode -->
-                  <div class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-gray-800 rounded-full shadow-sm">
-                      <Heart class="w-3.5 h-3.5 text-rose-500" />
-                      <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
-                          {user.rel === 'on' ? m.visible() : m.hidden()}
-                      </span>
-                  </div>
-
-                  <!-- Status -->
-                  {#if user.status}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 rounded-full">
-                          <Users class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                          <span class="text-xs font-medium text-purple-700 dark:text-purple-300">{getStatusLabel(user.status)}</span>
-                      </div>
-                  {/if}
-
-                  <!-- Seeking -->
-                  {#if user.seeking}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-pink-100 dark:bg-pink-900/30 rounded-full">
-                          <Sparkles class="w-3.5 h-3.5 text-pink-600 dark:text-pink-400" />
-                          <span class="text-xs font-medium text-pink-700 dark:text-pink-300">
-                              {getSeekingLabels(user.seeking).slice(0, 2).join(', ')}{#if getSeekingLabels(user.seeking).length > 2}+{/if}
-                          </span>
-                      </div>
-                  {/if}
-
-                  <!-- Ethnicity -->
-                  {#if user.ethnicity}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-full">
-                          <Users class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                          <span class="text-xs font-medium text-amber-700 dark:text-amber-300">{getEthnicityLabel(user.ethnicity)}</span>
-                      </div>
-                  {/if}
-
-                  <!-- Nationality -->
-                  {#if user.nationality}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-green-100 dark:bg-green-900/30 rounded-full">
-                          <MapPin class="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-                          <span class="text-xs font-medium text-green-700 dark:text-green-300">{getNationalityLabel(user.nationality)}</span>
-                      </div>
-                  {/if}
-              </div>
-
-          {:else if user.rel === 'on'}
-              <!-- Other User - Only show if they have view ON -->
-              <div class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gradient-to-r from-pink-50 to-rose-50 dark:from-pink-950/30 dark:to-rose-950/30 rounded-xl border border-pink-200 dark:border-pink-800">
-                  <!-- Status -->
-                  {#if user.status}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 rounded-full">
-                          <Users class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                          <span class="text-xs font-medium text-purple-700 dark:text-purple-300">{getStatusLabel(user.status)}</span>
-                      </div>
-                  {/if}
-
-                  <!-- Seeking -->
-                  {#if user.seeking}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-pink-100 dark:bg-pink-900/30 rounded-full">
-                          <Sparkles class="w-3.5 h-3.5 text-pink-600 dark:text-pink-400" />
-                          <span class="text-xs font-medium text-pink-700 dark:text-pink-300">
-                              {getSeekingLabels(user.seeking).slice(0, 2).join(', ')}{#if getSeekingLabels(user.seeking).length > 2}+{/if}
-                          </span>
-                      </div>
-                  {/if}
-
-                  <!-- Ethnicity -->
-                  {#if user.ethnicity}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-full">
-                          <Users class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                          <span class="text-xs font-medium text-amber-700 dark:text-amber-300">{getEthnicityLabel(user.ethnicity)}</span>
-                      </div>
-                  {/if}
-
-                  <!-- Nationality -->
-                  {#if user.nationality}
-                      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-green-100 dark:bg-green-900/30 rounded-full">
-                          <MapPin class="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-                          <span class="text-xs font-medium text-green-700 dark:text-green-300">{getNationalityLabel(user.nationality)}</span>
-                      </div>
-                  {/if}
-              </div>
-          {:else}
-              <!-- Other User with view OFF - Show privacy notice -->
-              <div class="flex items-center justify-center gap-2 mb-4 p-3 bg-gray-100 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                  <Info class="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                  <span class="text-xs text-gray-500 dark:text-gray-400">{m.privacy_view_off()}</span>
-              </div>
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-2">{user.username}</h1>
+        
+        <!-- Basic Info - Always visible -->
+        <div class="flex flex-wrap gap-3 justify-center sm:justify-start text-sm text-gray-600 mb-3">
+          {#if user.city}
+            <div class="flex items-center gap-1">
+              <MapPin class="w-4 h-4" />
+              <span>{user.city}</span>
+            </div>
           {/if}
+          {#if user.email}
+            <div class="flex items-center gap-1">
+              <Mail class="w-4 h-4" />
+              <span>{user.email}</span>
+            </div>
+          {/if}
+        </div>
 
-          <!-- Dominant Traits with Colorful Badges bar -->
-          <div class="inline-flex flex-wrap items-center gap-2 bg-teal-50 dark:bg-teal-950/50 border border-teal-100 dark:border-teal-900 px-4 py-2 rounded-2xl">
-              <div class="flex items-center gap-1">
-                  <Sparkles class="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                  <span class="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest">{m.dominant()}:</span>
+        <!-- Relationship Bar - Conditional Display -->
+        {#if currentUserId === user.id}
+          <!-- Current User - Always see their own details -->
+          <div class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200">
+            <!-- Relationship Mode -->
+            <div class="flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-full shadow-sm">
+              <Heart class="w-3.5 h-3.5 text-rose-500" />
+              <span class="text-xs font-medium text-gray-700">
+                {user.rel === 'on' ? m.visible() : m.hidden()}
+              </span>
+            </div>
+
+            <!-- Status -->
+            {#if user.status}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 rounded-full">
+                <Users class="w-3.5 h-3.5 text-purple-600" />
+                <span class="text-xs font-medium text-purple-700">{getStatusLabel(user.status)}</span>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                  {#each topThree as trait}
-                      {@const colors = traitColors[trait.label]}
-                      <div class="flex items-center gap-2 px-3 py-2 rounded-xl border shadow-sm {colors.bg} {colors.border}">
-                          <svelte:component this={colors.icon} class="w-4 h-4 {colors.iconColor}" />
-                          <span class="text-sm font-bold {colors.text}">{trait.label}</span>
-                          <span class="text-xs font-semibold {colors.text} opacity-80">({trait.value.toFixed(1)})</span>
-                      </div>
-                  {/each}
+            {/if}
+
+            <!-- Seeking -->
+            {#if user.seeking}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-pink-100 rounded-full">
+                <Sparkles class="w-3.5 h-3.5 text-pink-600" />
+                <span class="text-xs font-medium text-pink-700">
+                  {getSeekingLabels(user.seeking).slice(0, 2).join(', ')}{#if getSeekingLabels(user.seeking).length > 2}+{/if}
+                </span>
               </div>
+            {/if}
+
+            <!-- Ethnicity -->
+            {#if user.ethnicity}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 rounded-full">
+                <Users class="w-3.5 h-3.5 text-amber-600" />
+                <span class="text-xs font-medium text-amber-700">{getEthnicityLabel(user.ethnicity)}</span>
+              </div>
+            {/if}
+
+            <!-- Nationality -->
+            {#if user.nationality}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-green-100 rounded-full">
+                <MapPin class="w-3.5 h-3.5 text-green-600" />
+                <span class="text-xs font-medium text-green-700">{getNationalityLabel(user.nationality)}</span>
+              </div>
+            {/if}
           </div>
+
+        {:else if user.rel === 'on'}
+          <!-- Other User - Only show if they have view ON -->
+          <div class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200">
+            <!-- Status -->
+            {#if user.status}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 rounded-full">
+                <Users class="w-3.5 h-3.5 text-purple-600" />
+                <span class="text-xs font-medium text-purple-700">{getStatusLabel(user.status)}</span>
+              </div>
+            {/if}
+
+            <!-- Seeking -->
+            {#if user.seeking}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-pink-100 rounded-full">
+                <Sparkles class="w-3.5 h-3.5 text-pink-600" />
+                <span class="text-xs font-medium text-pink-700">
+                  {getSeekingLabels(user.seeking).slice(0, 2).join(', ')}{#if getSeekingLabels(user.seeking).length > 2}+{/if}
+                </span>
+              </div>
+            {/if}
+
+            <!-- Ethnicity -->
+            {#if user.ethnicity}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 rounded-full">
+                <Users class="w-3.5 h-3.5 text-amber-600" />
+                <span class="text-xs font-medium text-amber-700">{getEthnicityLabel(user.ethnicity)}</span>
+              </div>
+            {/if}
+
+            <!-- Nationality -->
+            {#if user.nationality}
+              <div class="flex items-center gap-1.5 px-3 py-1.5 bg-green-100 rounded-full">
+                <MapPin class="w-3.5 h-3.5 text-green-600" />
+                <span class="text-xs font-medium text-green-700">{getNationalityLabel(user.nationality)}</span>
+              </div>
+            {/if}
+          </div>
+        {:else}
+          <!-- Other User with view OFF - Show privacy notice -->
+          <div class="flex items-center justify-center gap-2 mb-4 p-3 bg-gray-100 rounded-xl border border-gray-200">
+            <Info class="w-4 h-4 text-gray-500" />
+            <span class="text-xs text-gray-500">{m.privacy_view_off()}</span>
+          </div>
+        {/if}
+
+        <!-- Dominant Traits with Colorful Badges bar -->
+        <div class="inline-flex flex-wrap items-center gap-2 bg-teal-50 border border-teal-100 px-4 py-2 rounded-2xl">
+          <div class="flex items-center gap-1">
+            <Sparkles class="w-4 h-4 text-teal-600" />
+            <span class="text-xs font-bold text-teal-600 uppercase tracking-widest">{m.dominant()}:</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {#each topThree as trait}
+              {@const colors = traitColors[trait.label]}
+              <div class="flex items-center gap-2 px-3 py-2 rounded-xl border shadow-sm {colors.bg} {colors.border}">
+                <svelte:component this={colors.icon} class="w-4 h-4 {colors.iconColor}" />
+                <span class="text-sm font-bold {colors.text}">{trait.label}</span>
+                <span class="text-xs font-semibold {colors.text} opacity-80">({trait.value.toFixed(1)})</span>
+              </div>
+            {/each}
+          </div>
+        </div>
       </div>
-</div>
+    </div>
 
-
-
-
-
-<div class="w-full bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-4 sm:p-10 my-8 flex flex-col items-center">
+    <div class="w-full bg-white rounded-2xl border border-gray-100 p-4 sm:p-10 my-8 flex flex-col items-center">
       <header class="text-center mb-6">
-        <h3 class="text-2xl font-bold text-gray-800 dark:text-white">{m.personality_id()}</h3>
-        <p class="text-sm text-gray-400 dark:text-gray-100">{m.ave()}</p>
+        <h3 class="text-2xl font-bold text-gray-800">{m.personality_id()}</h3>
+        <p class="text-sm text-gray-400">{m.ave()}</p>
         
         {#if data.currentUser && currentUserId !== user.id}
-          <p class="text-sm font-bold mt-2 px-3 py-1 bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400 rounded-full inline-block">
+          <p class="text-sm font-bold mt-2 px-3 py-1 bg-teal-50 text-teal-700 rounded-full inline-block">
             Personality ID {matchPercentage}% match with yours
           </p>
         {/if}
@@ -483,12 +471,12 @@
       <div class="relative overflow-visible">
         <svg width={center * 2} height={center * 2} viewBox={`0 0 ${center * 2} ${center * 2}`} class="overflow-visible">
           {#each ringPaths as path, i}
-            <path d={path} fill="none" stroke={i === rings - 1 ? '#cbd5e1' : '#f1f5f9'} class={i === rings - 1 ? 'dark:stroke-gray-500' : 'dark:stroke-gray-700/50'} stroke-width="1.5" />
+            <path d={path} fill="none" stroke={i === rings - 1 ? '#cbd5e1' : '#f1f5f9'} stroke-width="1.5" />
           {/each}
 
           {#each Array(spokes) as _, i}
             {@const { x, y } = getCoordinate(i, 4)}
-            <line x1={center} y1={center} x2={x} y2={y} stroke="#f1f5f9" class="dark:stroke-gray-700" stroke-width="1" />
+            <line x1={center} y1={center} x2={x} y2={y} stroke="#f1f5f9" stroke-width="1" />
           {/each}
 
           {#if data.currentUser && currentUserId !== user.id}
@@ -514,189 +502,118 @@
             {@const { x, y } = getCoordinate(i, d.value)}
             {@const colors = traitColors[d.label]}
             <circle cx={x} cy={y} r="5" fill={colors.iconColor.slice(5)} stroke="#fff" stroke-width="2" class="animate-point shadow-sm" />
-            <text x={x} y={y} dy={y < center ? -15 : 20} text-anchor="middle" font-size="12" font-weight="bold" class="animate-point fill-current text-gray-700 dark:text-white" style="filter: drop-shadow(0px 0px 2px rgba(0,0,0,0.2));">{d.value.toFixed(1)}</text>
+            <text x={x} y={y} dy={y < center ? -15 : 20} text-anchor="middle" font-size="12" font-weight="bold" class="animate-point fill-current text-gray-700" style="filter: drop-shadow(0px 0px 2px rgba(0,0,0,0.2));">{d.value.toFixed(1)}</text>
           {/each}
 
           {#each personalityAttributes as d, i}
             {@const { x, y } = getCoordinate(i, 4.5)} 
-            <text x={x} y={y} text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" class="uppercase tracking-tighter fill-current text-gray-800 dark:text-teal-300">{d.label}</text>
+            <text x={x} y={y} text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" class="uppercase tracking-tighter fill-current text-gray-800">{d.label}</text>
           {/each}
         </svg>
       </div>
     </div>
 
-
-
-
-    <!-- Tabs -->
-    <div class="border-b border-gray-200 dark:border-gray-800 mb-6">
-      <nav class="flex gap-8">
-        <button on:click={() => setTab('products')} class="pb-4 px-2 font-semibold transition-colors border-b-2"
-          class:text-teal-600={activeTab === 'products'}
-          class:dark:text-teal-400={activeTab === 'products'}
-          class:border-teal-600={activeTab === 'products'}
-          class:dark:border-teal-400={activeTab === 'products'}
-          class:text-gray-500={activeTab !== 'products'}
-          class:dark:text-gray-500={activeTab !== 'products'}
-          class:border-transparent={activeTab !== 'products'}
-          class:hover:text-teal-500={activeTab !== 'products'}
-          class:dark:hover:text-teal-400={activeTab !== 'products'}>
-          {m.products()} ({products.length})
-        </button>
-        <button on:click={() => setTab('services')} class="pb-4 px-2 font-semibold transition-colors border-b-2"
-          class:text-teal-600={activeTab === 'services'}
-          class:dark:text-teal-400={activeTab === 'services'}
-          class:border-teal-600={activeTab === 'services'}
-          class:dark:border-teal-400={activeTab === 'services'}
-          class:text-gray-500={activeTab !== 'services'}
-          class:dark:text-gray-500={activeTab !== 'services'}
-          class:border-transparent={activeTab !== 'services'}
-          class:hover:text-teal-500={activeTab !== 'services'}
-          class:dark:hover:text-teal-400={activeTab !== 'services'}>
-          {m.services()} ({services.length})
-        </button>
-        <button on:click={() => setTab('transactions')} class="pb-4 px-2 font-semibold transition-colors border-b-2"
-          class:text-teal-600={activeTab === 'transactions'}
-          class:dark:text-teal-400={activeTab === 'transactions'}
-          class:border-teal-600={activeTab === 'transactions'}
-          class:dark:border-teal-400={activeTab === 'transactions'}
-          class:text-gray-500={activeTab !== 'transactions'}
-          class:dark:text-gray-500={activeTab !== 'transactions'}
-          class:border-transparent={activeTab !== 'transactions'}
-          class:hover:text-teal-500={activeTab !== 'transactions'}
-          class:dark:hover:text-teal-400={activeTab !== 'transactions'}>
-          {m.tx()}
-        </button>
+    <!-- Tabs Navigation -->
+    <div class="border-b border-gray-200 mb-6">
+      <nav class="flex gap-8 overflow-x-auto">
+        {#each tabs as tab}
+          <button
+            on:click={() => setTab(tab.id)}
+            class="pb-4 px-2 font-semibold transition-colors border-b-2 whitespace-nowrap
+              {activeTab === tab.id
+                ? 'text-teal-600 border-teal-600'
+                : 'text-gray-500 border-transparent hover:text-teal-500'}">
+            {tab.label()}
+          </button>
+        {/each}
       </nav>
     </div>
-    
-    <!-- Tab Content: Products -->
-    {#if activeTab === 'products'}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {#if products.length === 0}
-          <p class="text-gray-500 dark:text-gray-400 text-center col-span-full py-10">
-            {m.nothing()}
-          </p>
-        {:else}
-          {#each products as product (product.id)}
-            <a href="/products/{product.id}">
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden transform transition duration-300 hover:shadow-2xl hover:-translate-y-1 border border-gray-100 dark:border-gray-700">
-                <!-- Product Image -->
-                <div class="h-48 overflow-hidden bg-gray-100 dark:bg-gray-700">
-                  <img src={product.photo1 || 'https://placehold.co/800x600/f0f9ff/0e7490?text=No+Image'} alt={product.name} class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
-                </div>
-                <!-- Product Info -->
-                <div class="p-6 space-y-3">
-                  <h3 class="text-xl font-bold text-gray-900 dark:text-white truncate">{product.name}</h3>
-                  <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{product.headline || 'No description'}</p>
-                  <!-- Price and Category -->
-                  <div class="flex justify-between items-center pt-2 border-t border-gray-100 dark:border-gray-700">
-                    <div class="flex items-center text-lg font-extrabold text-orange-600 dark:text-orange-400">
-                      <Star class="w-4 h-4 mr-1 fill-orange-500 text-orange-500 dark:fill-orange-400 dark:text-orange-400" />
-                      {product.points.toFixed(0)} {m.points()}
-                    </div>
-                    <span class="flex items-center text-xs px-2 py-1 bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 rounded-full font-medium">
-                      <Tag class="w-3 h-3 mr-1" />
-                      {product.category}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </a>
-          {/each}
-        {/if}
-      </div>
-    
-    <!-- Tab Content: Services -->
-    {:else if activeTab === 'services'}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {#if services.length === 0}
-          <p class="text-gray-500 dark:text-gray-400 text-center col-span-full py-10">
-            {m.nothing()}
-          </p>
-        {:else}
-          {#each services as service (service.id)}
-            <a href="/services/{service.id}">
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden transform transition duration-300 hover:shadow-2xl hover:-translate-y-1 border border-gray-100 dark:border-gray-700">
-                <!-- Service Image -->
-                <div class="h-48 overflow-hidden bg-gray-100 dark:bg-gray-700">
-                  <img src={service.photo1 || 'https://placehold.co/800x600/f0f9ff/0e7490?text=No+Image'} alt={service.name} class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
-                </div>
-                <!-- Service Info -->
-                <div class="p-6 space-y-3">
-                  <h3 class="text-xl font-bold text-gray-900 dark:text-white truncate">{service.name}</h3>
-                  <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{service.headline || 'No description'}</p>
-                  <!-- Price and Category -->
-                  <div class="flex justify-between items-center pt-2 border-t border-gray-100 dark:border-gray-700">
-                    <div class="flex items-center text-lg font-extrabold text-orange-600 dark:text-orange-400">
-                      <Star class="w-4 h-4 mr-1 fill-orange-500 text-orange-500 dark:fill-orange-400 dark:text-orange-400" />
-                      {service.points.toFixed(0)} Points
-                    </div>
-                    <span class="flex items-center text-xs px-2 py-1 bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 rounded-full font-medium">
-                      <Tag class="w-3 h-3 mr-1" />
-                      {service.category}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </a>
-          {/each}
-        {/if}
-      </div>
-    
-    <!-- Tab Content: Transactions -->
-    {:else if activeTab === 'transactions'}
-      <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+
+    <!-- Tab Content -->
+    {#if activeTab === 'transactions'}
+      <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
         <table class="w-full text-left border-collapse">
-          <thead class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
+          <thead class="bg-gray-50 border-b border-gray-100">
             <tr>
-              <th class="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{m.type()}</th>
-              <th class="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{m.role()}</th>
-              <th class="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-center">{m.count()}</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">{m.type()}</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">{m.role()}</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">{m.count()}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
+          <tbody class="divide-y divide-gray-50">
             <tr>
               <td class="px-6 py-4 flex items-center gap-3">
-                <div class="p-2 bg-blue-50 dark:bg-blue-950 rounded-lg text-blue-600 dark:text-blue-400"><HandPlatter class="w-5 h-5" /></div>
-                <span class="font-medium text-gray-700 dark:text-gray-300">{m.exchange()}</span>
+                <div class="p-2 bg-blue-50 rounded-lg text-blue-600"><HandPlatter class="w-5 h-5" /></div>
+                <span class="font-medium text-gray-700">{m.exchange()}</span>
               </td>
-              <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{m.giver()}</td>
-              <td class="px-6 py-4 text-center font-bold text-gray-900 dark:text-white">{stats?.exchangeAsGiver || 0}</td>
+              <td class="px-6 py-4 text-sm text-gray-500">{m.giver()}</td>
+              <td class="px-6 py-4 text-center font-bold text-gray-900">{stats?.exchangeAsGiver || 0}</td>
             </tr>
             <tr>
               <td class="px-6 py-4 flex items-center gap-3">
-                <div class="p-2 bg-blue-50 dark:bg-blue-950 rounded-lg text-blue-600 dark:text-blue-400"><HandHelping class="w-5 h-5" /></div>
-                <span class="font-medium text-gray-700 dark:text-gray-300">{m.exchange()}</span>
+                <div class="p-2 bg-blue-50 rounded-lg text-blue-600"><HandHelping class="w-5 h-5" /></div>
+                <span class="font-medium text-gray-700">{m.exchange()}</span>
               </td>
-              <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{m.getter()}</td>
-              <td class="px-6 py-4 text-center font-bold text-gray-900 dark:text-white">{stats?.exchangeAsGetter || 0}</td>
+              <td class="px-6 py-4 text-sm text-gray-500">{m.getter()}</td>
+              <td class="px-6 py-4 text-center font-bold text-gray-900">{stats?.exchangeAsGetter || 0}</td>
             </tr>
             <tr>
               <td class="px-6 py-4 flex items-center gap-3">
-                <div class="p-2 bg-pink-50 dark:bg-pink-950 rounded-lg text-pink-600 dark:text-pink-400"><HandHeart class="w-5 h-5" /></div>
-                <span class="font-medium text-gray-700 dark:text-gray-300">{m.donation()}</span>
+                <div class="p-2 bg-pink-50 rounded-lg text-pink-600"><HandHeart class="w-5 h-5" /></div>
+                <span class="font-medium text-gray-700">{m.donation()}</span>
               </td>
-              <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{m.giver()}</td>
-              <td class="px-6 py-4 text-center font-bold text-gray-900 dark:text-white">{stats?.donationAsGiver || 0}</td>
+              <td class="px-6 py-4 text-sm text-gray-500">{m.giver()}</td>
+              <td class="px-6 py-4 text-center font-bold text-gray-900">{stats?.donationAsGiver || 0}</td>
             </tr>
             <tr>
               <td class="px-6 py-4 flex items-center gap-3">
-                <div class="p-2 bg-pink-50 dark:bg-pink-950 rounded-lg text-pink-600 dark:text-pink-400"><HandCoins class="w-5 h-5" /></div>
-                <span class="font-medium text-gray-700 dark:text-gray-300">{m.donation()}</span>
+                <div class="p-2 bg-pink-50 rounded-lg text-pink-600"><HandCoins class="w-5 h-5" /></div>
+                <span class="font-medium text-gray-700">{m.donation()}</span>
               </td>
-              <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{m.getter()}</td>
-              <td class="px-6 py-4 text-center font-bold text-gray-900 dark:text-white">{stats?.donationAsGetter || 0}</td>
+              <td class="px-6 py-4 text-sm text-gray-500">{m.getter()}</td>
+              <td class="px-6 py-4 text-center font-bold text-gray-900">{stats?.donationAsGetter || 0}</td>
             </tr>
           </tbody>
         </table>
+      </div>
+    {:else if activeTab !== 'transactions'}
+      {@const config = tabConfig[activeTab]}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {#if config.items.length === 0}
+          <p class="text-gray-500 text-center col-span-full py-10">
+            {m.nothing()}
+          </p>
+        {:else}
+          {#each config.items as item (item.id)}
+            <a href="{config.base}/{item.id}">
+              <div class="bg-white rounded-2xl shadow-xl overflow-hidden transform transition duration-300 hover:shadow-2xl hover:-translate-y-1 border border-gray-100">
+                <div class="h-48 overflow-hidden bg-gray-100">
+                  <img src={item.photo1 || 'https://placehold.co/800x600/f0f9ff/0e7490?text=No+Image'} alt={item.name} class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                </div>
+                <div class="p-6 space-y-3">
+                  <h3 class="text-xl font-bold text-gray-900 truncate">{item.name}</h3>
+                  <p class="text-sm text-gray-500 line-clamp-2">{item.headline || 'No description'}</p>
+                  <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+                    <div class="flex items-center text-lg font-extrabold text-orange-600">
+                      <Star class="w-4 h-4 mr-1 fill-orange-500 text-orange-500" />
+                      {item.points.toFixed(0)} {m.points()}
+                    </div>
+                    <span class="flex items-center text-xs px-2 py-1 {config.badge} rounded-full font-medium">
+                      <Tag class="w-3 h-3 mr-1" />
+                      {item.category}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          {/each}
+        {/if}
       </div>
     {/if}
   </div>
 </div>
 
 <style>
-  /* Keyframe for a simple animation to reveal the chart on load */
   @keyframes drawRadar {
     from {
       stroke-dasharray: 0 1000;

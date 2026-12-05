@@ -4,7 +4,7 @@
 
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+/*@variant dark (&:where(.dark, .dark *));*/
 
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
@@ -19,7 +19,8 @@
   /* 3. Actually apply the fonts to the document */
   html {
     @apply font-body; /* Uses DM Sans for everything by default */
-    color-scheme: light dark;
+    color-scheme: light;
+     /*dark;*/
   }
 
   h1, h2, h3, h4, .title {
@@ -30,8 +31,9 @@
   *, ::after, ::before {
     @apply transition-colors duration-200;
   }
-  
-  html.dark {
+
+/*  html.dark {
     color-scheme: dark;
-  }
+  }*/
 }
+

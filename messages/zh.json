@@ -1,4 +1,5 @@
 {
+    "transaction_inv": "Please manually update the stock remaining!",
     "$schema": "https://inlang.com/schema/inlang-message-format",
     "10 messages": "最多存储10条消息",
     "add_details": "添加详细信息..",

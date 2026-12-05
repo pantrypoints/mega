@@ -1,8 +1,9 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import { getDb } from '$lib/server/db';
-import { user as userTable, products, services, transactions } from '$lib/server/db/schema'; 
+import { user as userTable, products, services, requests, wishes, transactions } from '$lib/server/db/schema'; 
 import { eq, desc, or } from 'drizzle-orm';
+
 
 export const load: PageServerLoad = async ({ params, platform, locals }) => {
     const { slug } = params;
@@ -44,8 +45,6 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
 
 
 
-
-
         // 2. Fetch user's products using the ID we just found
         const userProducts = await db
             .select()
@@ -60,7 +59,19 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
             .where(eq(services.userId, userId))
             .orderBy(desc(services.dateCreated));
 
-  
+
+        const userWishes = await db
+            .select()
+            .from(wishes)
+            .where(eq(wishes.userId, userId))
+            .orderBy(desc(wishes.dateCreated));
+
+        const userRequests = await db
+            .select()
+            .from(requests)
+            .where(eq(requests.userId, userId))
+            .orderBy(desc(requests.dateCreated));
+
 
         // 4. Fetch all transactions involving this user
         const allTransactions = await db
@@ -90,6 +101,8 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
             // currentUser: locals.user,
             products: userProducts ?? [],
             services: userServices ?? [],
+            wishes: userWishes ?? [],
+            requests: userRequests ?? [],
             stats // Pass the calculated counts to the frontend
         };
 

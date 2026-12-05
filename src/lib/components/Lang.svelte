@@ -6,14 +6,14 @@
         // 'bn': 'বাংলা (Bangla)',      // Bengali
         // 'cb': 'Cebuano',             // Cebuano (Assuming CB refers to Cebuano)
         'en': 'English',
-        'es': 'Español',             // Spanish
+        // 'es': 'Español',             // Spanish
         //'fr': 'Français',            // French
         // 'ps': 'پښتو (Pashto)',       // Pashto
         // 'ru': 'Русский (Russkiy)',   // Russian
         'tl': 'Tagalog',             // Tagalog/Filipino
-        'vi': 'Tiếng Việt',          // Vietnamese
-        'zh': '中文 (Zhōngwén)',      // Chinese (Mandarin)
-        'jp': '日本語 (Nihongo)',    // Japanese
+        // 'vi': 'Tiếng Việt',          // Vietnamese
+        // 'zh': '中文 (Zhōngwén)',      // Chinese (Mandarin)
+        // 'jp': '日本語 (Nihongo)',    // Japanese
         //'ar': 'العربية (Arabic)',     // Arabic
         // 'hi': 'हिन्दी (Hindi)'       // Hindi
     };

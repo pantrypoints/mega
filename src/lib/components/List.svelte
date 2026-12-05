@@ -37,11 +37,11 @@
 </script>
 
 
-<div class="min-h-screen bg-gray-50 dark:bg-slate-950 p-4 sm:p-8 transition-colors">
+<div class="min-h-screen bg-gray-50 p-4 sm:p-8 transition-colors">
     <div class="w-full max-w-6xl mx-auto space-y-8">
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-xl border-t-4 border-sky-500">
+        <div class="bg-white p-6 rounded-3xl shadow-xl border-t-4 border-sky-500">
             <div class="flex flex-col sm:flex-row justify-between gap-4 mb-6">
-                <h1 class="text-3xl font-black text-gray-800 dark:text-white">{title}</h1>
+                <h1 class="text-3xl font-black text-gray-800">{title}</h1>
                 
                 <!-- Only show create button if user is logged in -->
                 {#if isLoggedIn}
@@ -58,7 +58,7 @@
                         type="search" 
                         bind:value={currentSearch} 
                         placeholder={m.search_by()} 
-                        class="w-full p-3 pl-10 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 outline-none focus:ring-2 focus:ring-sky-500" 
+                        class="w-full p-3 pl-10 border border-gray-300 rounded-xl bg-white text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-sky-500" 
                     />
                     <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 </div>
@@ -67,11 +67,11 @@
                 </button>
             </form>
 
-            <div class="mt-6 flex flex-wrap gap-3 text-sm border-t dark:border-slate-800 pt-4">
+            <div class="mt-6 flex flex-wrap gap-3 text-sm">
                 <span class="font-bold text-gray-500 self-center">{m.sort_by()}:</span>
                 {#each ['dateCreated', 'name', 'points'] as key}
                     <button onclick={() => handleSort(key)} 
-                            class="px-4 py-2 rounded-full transition flex items-center gap-2 {sort === key ? 'bg-sky-100 text-sky-700 dark:bg-sky-900 dark:text-sky-200' : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400'}">
+                            class="px-4 py-2 rounded-full transition flex items-center gap-2 {sort === key ? 'bg-sky-100 text-sky-700' : 'bg-gray-100 text-gray-600'}">
                         {key === 'dateCreated' ? 'Newest' : key.charAt(0).toUpperCase() + key.slice(1)}
                         <ArrowUpDown size={14} />
                     </button>
@@ -84,8 +84,8 @@
         <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {#each items as item (item.id)}
                 <a href="{basePath}/{item.id}">
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-lg overflow-hidden transition transform hover:-translate-y-1 hover:shadow-2xl">
-                        <div class="h-48 bg-gray-200 dark:bg-slate-800">
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden transition transform hover:-translate-y-1 hover:shadow-2xl">
+                        <div class="h-48 bg-gray-200">
                             <img src={item.mainPhoto || '/blank.jpg'} 
                               onerror={(e) => (e.currentTarget.src = '/blank.jpg')}
                               alt={item.name} 
@@ -93,25 +93,15 @@
                         </div>
 
                         <div class="p-3 sm:p-6 space-y-2 sm:space-y-3">
-                            <h3 class="text-base sm:text-xl font-bold text-black dark:text-white truncate">{item.name}</h3>
+                            <h3 class="text-base sm:text-xl font-bold text-black truncate">{item.name}</h3>
                             <p class="text-xs sm:text-sm text-gray-500 line-clamp-2">{item.headline}</p>
-                            <div class="flex justify-between items-center pt-2 sm:pt-3 border-t dark:border-slate-800">
-                                <div class="flex items-center text-sm sm:text-lg font-black text-orange-600">
-                                    <Star size={14} class="mr-1 fill-orange-500" /> {item.points} Points
+                            <div class="flex justify-between items-center pt-2 sm:pt-3 border-t">
+                                <div class="flex items-center text-sm sm:text-lg font-black text-blue-600">
+                                    <Star size={14} class="mr-1 fill-blue-200" /> {item.points} Points
                                 </div>
                             </div>
                         </div>
 
-
-<!--                         <div class="p-6 space-y-3">
-                            <h3 class="text-xl font-bold text-black dark:text-white truncate">{item.name}</h3>
-                            <p class="text-sm text-gray-500 line-clamp-2">{item.headline}</p>
-                            <div class="flex justify-between items-center pt-3 border-t dark:border-slate-800">
-                                <div class="flex items-center text-lg font-black text-orange-600">
-                                    <Star size={16} class="mr-1 fill-orange-500" /> {item.points} Points
-                                </div>
-                            </div>
-                        </div> -->
                     </div>
                 </a>
             {:else}

@@ -26,27 +26,27 @@
 
 
 
-<div class="min-h-screen bg-sky-50 dark:bg-slate-950 flex flex-col items-center p-4 sm:p-8 transition-colors">
-  <div class="w-full max-w-4xl bg-white dark:bg-slate-900 p-6 sm:p-10 rounded-3xl shadow-2xl border-t-4 border-teal-500 dark:border-teal-600 transition-colors">
+<div class="min-h-screen bg-sky-50 flex items-center justify-center p-4 transition-colors">
+  <div class="w-full max-w-3xl bg-white p-8 sm:p-10 rounded-3xl shadow-2xl border-t-4 border-sky-500 transition-colors">
     
     <a 
       href="/products/{product.id}" 
-      class="inline-flex items-center text-teal-600 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 transition mb-6 font-medium"
+      class="inline-flex items-center text-sky-600 hover:text-sky-800 transition mb-6 font-medium"
     >
       <ArrowLeft class="w-4 h-4 mr-1" />
       Back to Product
     </a>
 
-    <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-2">
+    <h1 class="text-3xl font-extrabold text-gray-800 text-center mb-1">
       New Barter Transaction
     </h1>
     
-    <p class="text-xl text-gray-600 dark:text-slate-400 mb-8">
+    <p class="text-xl text-gray-600 text-center mb-8">
       Enter buyer details to proceed
     </p>
 
     <!-- Product Summary -->
-    <div class="bg-teal-50 dark:bg-teal-950/30 rounded-2xl p-6 mb-8 border-l-4 border-teal-400 dark:border-teal-600 transition-colors">
+    <div class="bg-teal-50 rounded-2xl p-6 mb-8 border-l-4 border-teal-400 transition-colors">
       <div class="flex items-start gap-4">
         {#if product.photo}
           <img 
@@ -56,25 +56,25 @@
           />
         {/if}
         <div class="flex-1">
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{product.name}</h2>
-          <div class="flex items-center gap-4 text-gray-700 dark:text-slate-300">
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">{product.name}</h2>
+          <div class="flex items-center gap-4 text-gray-700">
             <div class="flex items-center">
-              <Star class="w-5 h-5 text-orange-500 dark:text-orange-400 mr-1" />
-              <span class="font-bold dark:text-white">{product.points}</span>
-              <span class="text-sm ml-1 dark:text-slate-400">points/{product.measure}</span>
+              <Star class="w-5 h-5 text-orange-500 mr-1" />
+              <span class="font-bold">{product.points}</span>
+              <span class="text-sm ml-1">points/{product.measure}</span>
             </div>
             <div class="text-sm">
-              <span class="font-semibold dark:text-slate-300">Category:</span> 
-              <span class="dark:text-slate-400">{product.category}</span>
+              <span class="font-semibold">Category:</span> 
+              <span>{product.category}</span>
             </div>
           </div>
-          <div class="mt-2 flex items-center text-sm text-gray-600 dark:text-slate-400">
-            <span class="font-semibold dark:text-slate-300">Seller:</span>
-            <img 
+          <div class="mt-2 flex items-center text-sm text-gray-600">
+            <span class="font-semibold pr-4">Seller:</span>
+            <!-- <img 
               src={giver.avatar || '/user.svg'} 
               alt="Seller" 
               class="w-6 h-6 rounded-full mx-2 object-cover"
-            />
+            /> -->
             <span>{giver.username}</span>
           </div>
         </div>
@@ -102,8 +102,8 @@
 
       <!-- Buyer Codename -->
       <div class="space-y-2">
-        <label for="codename" class="flex items-center text-gray-700 dark:text-slate-300 font-semibold text-lg">
-          <User class="w-5 h-5 mr-2 text-teal-600 dark:text-teal-400" />
+        <label for="codename" class="flex items-center text-gray-700 font-semibold text-lg">
+          <User class="w-5 h-5 mr-2 text-teal-600" />
           Buyer Codename
         </label>
         <input
@@ -112,15 +112,15 @@
           name="codename"
           bind:value={codename}
           required
-          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-teal-500 dark:focus:border-teal-500 focus:ring-2 focus:ring-teal-200 dark:focus:ring-teal-800 transition-all outline-none text-lg"
+          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all outline-none text-lg"
           placeholder="Enter buyer's codename"
         />
       </div>
 
       <!-- Buyer PIN -->
       <div class="space-y-2">
-        <label for="pin" class="flex items-center text-gray-700 dark:text-slate-300 font-semibold text-lg">
-          <Lock class="w-5 h-5 mr-2 text-teal-600 dark:text-teal-400" />
+        <label for="pin" class="flex items-center text-gray-700 font-semibold text-lg">
+          <Lock class="w-5 h-5 mr-2 text-teal-600" />
           Buyer PIN
         </label>
         <input
@@ -130,15 +130,15 @@
           bind:value={pin}
           required
           maxlength="6"
-          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-teal-500 dark:focus:border-teal-500 focus:ring-2 focus:ring-teal-200 dark:focus:ring-teal-800 transition-all outline-none text-lg"
+          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all outline-none text-lg"
           placeholder="Enter buyer's PIN"
         />
       </div>
 
       <!-- Amount -->
       <div class="space-y-2">
-        <label for="amount" class="flex items-center text-gray-700 dark:text-slate-300 font-semibold text-lg">
-          <Package class="w-5 h-5 mr-2 text-teal-600 dark:text-teal-400" />
+        <label for="amount" class="flex items-center text-gray-700 font-semibold text-lg">
+          <Package class="w-5 h-5 mr-2 text-teal-600" />
           Amount ({product.measure})
         </label>
         <input
@@ -149,14 +149,14 @@
           min="0.01"
           step="0.01"
           required
-          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-teal-500 dark:focus:border-teal-500 focus:ring-2 focus:ring-teal-200 dark:focus:ring-teal-800 transition-all outline-none text-lg"
+          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all outline-none text-lg"
         />
       </div>
 
       <!-- Kind -->
       <div class="space-y-2">
-        <label for="kind" class="flex items-center text-gray-700 dark:text-slate-300 font-semibold text-lg">
-          <Handshake class="w-5 h-5 mr-2 text-teal-600 dark:text-teal-400" />
+        <label for="kind" class="flex items-center text-gray-700 font-semibold text-lg">
+          <Handshake class="w-5 h-5 mr-2 text-teal-600" />
           Kind
         </label>
         <select 
@@ -164,7 +164,7 @@
           name="kind" 
           bind:value={selectedKind}
           required
-          class="w-full p-3 border border-gray-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-white dark:bg-slate-800 text-gray-900 dark:text-white transition-colors"
+          class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-white text-gray-900 transition-colors"
         >
           <option value="" disabled selected>Select transaction kind</option>
           <option value="exchange">Exchange</option>
@@ -173,21 +173,21 @@
       </div>
 
       <!-- Total Points Display -->
-      <div class="bg-sky-50 dark:bg-sky-950/30 rounded-2xl p-6 border-2 border-sky-200 dark:border-sky-800 transition-colors">
+      <div class="bg-sky-50 rounded-2xl p-6 border-2 border-sky-200 transition-colors">
         <div class="flex items-center justify-between">
-          <span class="text-xl font-bold text-gray-800 dark:text-slate-200">Total Points:</span>
-          <span class="text-3xl font-extrabold text-teal-700 dark:text-teal-400">{totalPoints.toFixed(2)}</span>
+          <span class="text-xl font-bold text-gray-800">Total Points:</span>
+          <span class="text-3xl font-extrabold text-teal-700">{totalPoints.toFixed(2)}</span>
         </div>
       </div>
 
       <!-- Submit Button -->
       <button
         type="submit"
-        class="w-full bg-teal-600 dark:bg-teal-500 text-white py-4 rounded-2xl font-bold text-lg shadow-lg hover:bg-teal-700 dark:hover:bg-teal-600 transition duration-200 active:scale-[.99] transform cursor-pointer"
+        class="w-full bg-teal-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg hover:bg-teal-700 transition duration-200 active:scale-[.99] transform cursor-pointer"
       >
         Proceed with Transaction
       </button>
     </form>
-
+    
   </div>
 </div>

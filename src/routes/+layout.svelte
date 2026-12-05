@@ -19,8 +19,8 @@
 
   onMount(() => {
     // Ensure the class matches what app.html set (in case of HMR etc.)
-    const saved = localStorage.getItem('theme');
-    document.documentElement.classList.toggle('dark', saved === 'dark');
+    // const saved = localStorage.getItem('theme');
+    // document.documentElement.classList.toggle('dark', saved === 'dark');
 
     interval = setInterval(() => {
       invalidate(() => true);

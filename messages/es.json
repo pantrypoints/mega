@@ -257,6 +257,7 @@
     "total_points": "PUNTOS TOTALES",
     "total_users": "Total de Usuarios",
     "total_volume": "Volumen Total",
+    "transaction_inv": "Please manually update the stock remaining!",
     "transaction_created": "La transacción de trueque ha sido creada",
     "transaction_history": "Historial de Transacciones",
     "transaction_id": "ID de Transacción",
