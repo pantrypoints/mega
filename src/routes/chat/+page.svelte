@@ -6,6 +6,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
 
+
 	let { data } = $props();
 	
 	// Defensive check for user ID (as requested)
@@ -21,12 +22,15 @@
 
 	// Simple Polling Mechanism (Refresh every 3 seconds)
 	let interval;
-	onMount(() => {
-		interval = setInterval(() => {
-			invalidate('layout'); //	
-			// invalidateAll();
-		}, 3000);
-	});
+	// onMount(() => {
+	// 	interval = setInterval(() => {
+	// 		invalidate('layout'); //	
+	// 		// invalidateAll();
+	// 	}, 3000);
+	// });
+
+	onMount(() => { invalidateAll(); });
+
 
     onDestroy(() => {
         clearInterval(interval);

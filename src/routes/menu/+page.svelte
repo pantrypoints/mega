@@ -23,7 +23,9 @@
   // Access unread message count from merged layout/page data
   // const unreadCount = data.unreadMessageCount ?? 0;
   let unreadCount = $state(data.unreadMessageCount ?? 0);  
-  const hasUnread = unreadCount > 0;
+  // const hasUnread = unreadCount > 0;
+
+  const hasUnread = $derived(unreadCount > 0);
 
   onMount(() => {
     const poll = async () => {

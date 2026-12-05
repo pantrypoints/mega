@@ -1,40 +1,15 @@
-<!-- <script lang="ts">
-  import { Bell } from 'lucide-svelte';
-  import favicon from '$lib/assets/favicon.svg';
-
-  let { unreadCount = 0, class: className = '' } =
-    $props<{ unreadCount: number, user: any, class: string }>();
-
-    export let unreadMessageCount;
-
-    const showBell = $derived(unreadMessageCount > 0);
-
-  const href = "/menu";
-</script>
-
-
-{#if showBell}
-    <BellIcon />
-{:else}
-    <PlusIcon />
-{/if}
-
- -->
-
-
-
-
 <script lang="ts">
   import { Bell } from 'lucide-svelte';
   import favicon from '$lib/assets/favicon.svg';
 
   let { unreadCount = 0, class: className = '' } = $props<{ unreadCount: number, user: any, class: string }>();
 
-  const isUnread = unreadCount > 0;
-  
-  const bgColor = isUnread ? 'bg-red-500 hover:bg-red-600' : 'bg-white hover:bg-gray-100';
-  const shadow = isUnread ? 'shadow-red-500/50' : 'shadow-lg';
+  const isUnread = $derived(unreadCount > 0);
+  const bgColor = $derived(isUnread ? 'bg-red-500 hover:bg-red-600' : 'bg-white hover:bg-gray-100');
+  const shadow = $derived(isUnread ? 'shadow-red-500/50' : 'shadow-lg');
+
 </script>
+
 
 <a
   href="/menu"
@@ -63,3 +38,5 @@
     animation: pulse 1s infinite;
   }
 </style>
+
+

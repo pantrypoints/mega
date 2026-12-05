@@ -7,6 +7,7 @@ import { count, eq, and } from 'drizzle-orm';
 export const load: LayoutServerLoad = async ({ locals, platform }) => {
 
     const user = locals.user;
+
     let unreadMessageCount = 0;
 
     // Only query for unread messages if the user is logged in
